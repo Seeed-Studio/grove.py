@@ -1,19 +1,36 @@
 
 # Install Dependencies
 
+The apt repository below is **optional**. It only provides `libbmi088` / `libbma456`,
+the native libraries loaded at runtime by two modules:
+`grove_6_axis_accel_gyro_bmi088.py` and `grove_step_counter_bma456.py`.
+Every other module works without it.
+
+Raspberry Pi OS Bookworm / Trixie (Debian 12 / 13):
+
 - Add repository
 
 ```shell
-# RPi
-echo "deb https://seeed-studio.github.io/pi_repo/ stretch main" | sudo tee /etc/apt/sources.list.d/seeed.list
+# Add GPG key
+sudo install -d /etc/apt/keyrings
+curl -fsSL https://seeed-studio.github.io/pi_repo/seeed-pi-repo-2026.gpg \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/seeed-pi-repo-2026.gpg
+
+# Add repository (use "trixie" instead of "bookworm" on Raspberry Pi OS Trixie)
+echo "deb [arch=arm64,armhf signed-by=/etc/apt/keyrings/seeed-pi-repo-2026.gpg] https://seeed-studio.github.io/pi_repo/ bookworm main" \
+  | sudo tee /etc/apt/sources.list.d/seeed.list
 ```
-- Add public GPG key
+
+- Install the libraries
 
 ```shell
-curl https://seeed-studio.github.io/pi_repo/public.key | sudo apt-key add -
-# or
-# sudo apt-key adv --keyserver keyserver.ubuntu.com --recv-keys BB8F40F3
+sudo apt update
+sudo apt install libbmi088 libbma456
 ```
+
+> Note: `apt-key` is deprecated since Debian Bookworm and was removed in Trixie
+> (apt 3.0). The `signed-by` form above replaces the old
+> `curl ... | sudo apt-key add -` / `apt-key adv --keyserver ...` instructions.
 
 ### Enable the I2C interface.
 ```shell
