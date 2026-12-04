@@ -24,14 +24,32 @@ For developer or advanced user, please install [dependencies](doc/INSTALL.md#ins
 and then install grove.py with [source code](#install-grovepy).
 
 ## dependencies
+
+The apt repository below is **optional**. It only provides `libbmi088` / `libbma456`,
+the native libraries loaded at runtime by two modules:
+[Grove - 6-Axis Accelerometer&Gyroscope (BMI088)](grove/grove_6_axis_accel_gyro_bmi088.py)
+and [Grove - Step Counter (BMA456)](grove/grove_step_counter_bma456.py).
+Every other module works without it — skip this section unless you use those two.
+
+Raspberry Pi OS Bookworm / Trixie (Debian 12 / 13):
+
 ```shell
-# Add repository
-echo "deb https://seeed-studio.github.io/pi_repo/ stretch main" | sudo tee /etc/apt/sources.list.d/seeed.list
 # Add GPG key
-curl https://seeed-studio.github.io/pi_repo/public.key | sudo apt-key add -
+sudo install -d /etc/apt/keyrings
+curl -fsSL https://seeed-studio.github.io/pi_repo/seeed-pi-repo-2026.gpg \
+  | sudo gpg --dearmor -o /etc/apt/keyrings/seeed-pi-repo-2026.gpg
+# Add repository (use "trixie" instead of "bookworm" on Raspberry Pi OS Trixie)
+echo "deb [arch=arm64,armhf signed-by=/etc/apt/keyrings/seeed-pi-repo-2026.gpg] https://seeed-studio.github.io/pi_repo/ bookworm main" \
+  | sudo tee /etc/apt/sources.list.d/seeed.list
 sudo apt update
 sudo apt install libbmi088 libbma456
 ```
+
+> Note: `apt-key` is deprecated since Debian Bookworm and was removed in Trixie
+> (apt 3.0), so the old `curl ... | sudo apt-key add -` instructions no longer work.
+> The `signed-by` form above replaces them. Legacy stretch-era systems can still
+> use the old key at <https://seeed-studio.github.io/pi_repo/public.key>.
+
 
 ### Online install
 To install into a virtual environment, first active your virtualenv and type the following command:
