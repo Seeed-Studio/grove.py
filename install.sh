@@ -12,8 +12,6 @@ EOF
 _DEBUG=0
 
 _package_name=grove.py
-_seeed_source_list=/etc/apt/sources.list.d/seeed.list
-_seeed_apt_key="BB8F 40F3"
 _repo_package_url=https://github.com/Seeed-Studio/$_package_name/archive/master.zip
 
 BLACKLIST=/etc/modprobe.d/raspi-blacklist.conf
@@ -113,28 +111,10 @@ if [ "$do_uninstall" == "true" ]; then
 	exit 0
 fi
 
-# install dependencies
-### add repository
-if [ ! -f $_seeed_source_list ]; then
-	case "$platform" in
-	coral)
-		code_name="mendel-beaker";;
-	rpi)
-		code_name="stretch";;
-	jetson_nano)
-		code_name="bionic";;
-	*)
-		code_name="unknown";;
-	esac
-	echo "deb https://seeed-studio.github.io/pi_repo/ $code_name main" | tee $_seeed_source_list
-fi
-
-### add public GPG key
-# if ! apt-key list | egrep "$_seeed_apt_key" > /dev/null; then
-# 	curl https://seeed-studio.github.io/pi_repo/public.key | apt-key add -
-# fi
-
-
+# The Seeed apt repository (pi_repo) is no longer written by this script:
+# it only provides libbmi088/libbma456 for two optional modules and nothing
+# here installs from it. See README.md for current instructions if you use
+# those modules (Bookworm/Trixie use the new signed-by keyring setup).
 
 ## Initial installation
 r=0
